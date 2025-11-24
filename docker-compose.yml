@@ -1,0 +1,53 @@
+services:
+  frontend:
+    build: ./frontend/
+    ports:
+      - "${FRONTEND_PORT}:${FRONTEND_PORT}"
+    # environment:
+    #  - PORT=${FRONTEND_PORT}
+    command: pnpm dev --host 0.0.0.0
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    networks:
+      - frontend-backend
+    depends_on:
+      - backend
+
+  backend:
+    build: ./backend/
+    ports:
+      - "${PORT}:${PORT}"
+    environment:
+      - PORT=${PORT}
+      - DB_URL=${DB_URL}
+      - JWT_SECRET=${JWT_SECRET}
+    command: pnpm dev
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    networks:
+      - frontend-backend
+      - backend-db
+    depends_on:
+      - postgres
+
+  postgres:
+    image: postgres:13
+    environment:
+      - POSTGRES_USER=${DB_USER}
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+      - POSTGRES_DB=${DB_NAME}
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    networks:
+      - backend-db
+
+volumes:
+  db_data:
+
+networks:
+  frontend-backend:
+  backend-db:
